@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Habit Tracker</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background: #f2f5f9;
+    }
+
+    header {
+      background: #1e88e5;
+      color: white;
+      padding: 15px;
+      text-align: center;
+      font-size: 1.2em;
+    }
+
+    .container {
+      padding: 15px;
+      max-width: 600px;
+      margin: auto;
+    }
+
+    .habit {
+      background: white;
+      padding: 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .habit button {
+      background: #1e88e5;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.9em;
+      cursor: pointer;
+    }
+
+    .habit button.done {
+      background: #2e7d32;
+    }
+
+    select, input[type="number"] {
+      padding: 5px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-left: 5px;
+    }
+
+    .exercise-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .save-btn {
+      width: 100%;
+      padding: 12px;
+      font-size: 1em;
+      border-radius: 10px;
+      border: none;
+      background: #fb8c00;
+      color: white;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+
+    .save-btn.saved {
+      background: #9e9e9e;
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  Daily Habit Tracker – <span id="today"></span>
+</header>
+
+<div class="container">
+
+  <div class="habit" data-habit="Quiet time morning">
+    Quiet time morning
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="Quiet time evening">
+    Quiet time evening
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="Exercise">
+    <div>
+      Exercise<br>
+      <div class="exercise-options">
+        <select id="exerciseType">
+          <option value="">Type</option>
+          <option>Run</option>
+          <option>Walk</option>
+          <option>Bike</option>
+        </select>
+        <input type="number" id="exerciseKm" placeholder="km" />
+      </div>
+    </div>
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="Situps">
+    Situps
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="Stretches">
+    Stretches
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="Tidy up">
+    Tidy up
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="Learning something new">
+    Learning something new
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <div class="habit" data-habit="News">
+    News
+    <button onclick="toggleHabit(this)">Done</button>
+  </div>
+
+  <button class="save-btn" id="saveBtn" onclick="saveData()">Save Today</button>
+</div>
+
+<audio id="clickSound">
+  <source src="https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg" type="audio/ogg">
+</audio>
+
+<script>
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('today').innerText = today;
+
+  let data = {};
+
+  function toggleHabit(btn) {
+    const sound = document.getElementById('clickSound');
+    sound.currentTime = 0;
+    sound.play();
+
+    btn.classList.toggle('done');
+    const habit = btn.parentElement.dataset.habit;
+    data[habit] = btn.classList.contains('done') ? 'X' : '';
+  }
+
+  function saveData() {
+    data['Date'] = today;
+    data['Exercise Type'] = document.getElementById('exerciseType').value;
+    data['Exercise Km'] = document.getElementById('exerciseKm').value;
+
+    fetch('https://script.google.com/macros/s/AKfycbxFOi7zVZIiRe8SWd3n6dnpFoeRNLIXm-CVyE5HuN_eHwF2OnmC1dAVGj2H2IKgMSEF_Q/exec', { // <-- replace this with your deployed Google Script URL
+      method: 'POST',
+      body: JSON.stringify(data)
+    })
+    .then(response => response.text())
+    .then(text => {
+      if (text === "OK") {
+        const btn = document.getElementById('saveBtn');
+        btn.classList.add('saved');
+        btn.innerText = 'Saved ✔';
+      } else {
+        alert("Data NOT saved. Google did not respond OK.");
+      }
+    })
+    .catch(error => {
+      alert("Error sending data to Google Sheets.");
+      console.error(error);
+    });
+  }
+</script>
+
+</body>
+</html>
